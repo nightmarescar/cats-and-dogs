@@ -5,5 +5,17 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#00314f",
-  "theme_color": "#006ab7"
+  "theme_color": "#006ab7",
+  "icons": [
+    {
+      "src": "./assets/Cloud.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/Cloud.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

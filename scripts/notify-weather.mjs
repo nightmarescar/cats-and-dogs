@@ -44,20 +44,25 @@ function findStopTime(times, codes, isMatch) {
     }
   }
   return started ? "later today" : "soon";
-}
+async function sendAlert(title, message, priority = 3, icon = "") {
+  const payload = {
+    topic,
+    title,
+    message,
+    priority, // 5 = Urgent, 4 = High, 3 = Default, 2 = Low
+    markdown: true,
+  };
 
-async function sendAlert(title, message, priority = 3) {
+  if (icon) {
+    payload.icon = icon;
+  }
+
   const push = await fetch("https://ntfy.sh/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      topic,
-      title,
-      message,
-      priority, // 5 = Urgent, 4 = High, 3 = Default, 2 = Low
-      markdown: true,
-    }),
+    body: JSON.stringify(payload),
   });
+}
 
   if (!push.ok) throw new Error(`ntfy failed: ${push.status}`);
   console.log("Sent:", { title, priority, message });

@@ -280,4 +280,3 @@ renderLocationBar();
 updateUI({});
 const saved = getSavedCoords();
 loadWeather(saved ? saved.lat : DEFAULT_LAT, saved ? saved.lon : DEFAULT_LON);
-  });

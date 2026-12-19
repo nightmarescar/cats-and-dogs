@@ -273,23 +273,52 @@ CORE INFORMATION
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #f0f7ff;
-  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(0, 106, 183, 0.28), rgba(18, 148, 207, 0.12));
+  border: 1px solid rgba(125, 192, 255, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-sizing: border-box;
 }
 
-.BrollyValue {
+.BrollyLabel {
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9ad1ff;
+}
+
+.BrollyValue {
+  font-size: 16px;
+  font-weight: 800;
   color: #ffffff;
+  white-space: nowrap;
 }
 
 .BrollyNote {
   font-size: 12px;
+  font-weight: 500;
+  color: #d6ecff;
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .BrollyBox {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .BrollyValue {
+    font-size: 15px;
+  }
+
+  .BrollyNote {
+    font-size: 11px;
+  }
+}
   color: #b8d8f8;
 }

@@ -3,6 +3,9 @@ if (!topic) {
   throw new Error("Missing NTFY_TOPIC");
 }
 
+const DEFAULT_ICON =
+  "https://raw.githubusercontent.com/YOUR-USER/YOUR-REPO/main/assets/cloud.png";
+
 const lat = 53.5;
 const lon = -2.38;
 
@@ -44,7 +47,9 @@ function findStopTime(times, codes, isMatch) {
     }
   }
   return started ? "later today" : "soon";
-async function sendAlert(title, message, priority = 3, icon = "") {
+}
+
+async function sendAlert(title, message, priority = 3, icon = DEFAULT_ICON) {
   const payload = {
     topic,
     title,
@@ -62,7 +67,6 @@ async function sendAlert(title, message, priority = 3, icon = "") {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-}
 
   if (!push.ok) throw new Error(`ntfy failed: ${push.status}`);
   console.log("Sent:", { title, priority, message });

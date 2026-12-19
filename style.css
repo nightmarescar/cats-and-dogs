@@ -194,3 +194,13 @@ CORE INFORMATION
   .Name {
     font-size: 32px;
   }
+
+  .Temperature {
+    width: 108px;
+    height: 108px;
+  }
+
+  .BannerSide {
+    max-width: calc(50% - 62px);
+  }
+}

@@ -267,58 +267,74 @@ CORE INFORMATION
   color: #ffffff;
 }
 
-/** BROLLY SCORE **/
-
-.BrollyBox {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+.ScoreGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(0, 106, 183, 0.28), rgba(18, 148, 207, 0.12));
-  border: 1px solid rgba(125, 192, 255, 0.28);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   box-sizing: border-box;
 }
 
-.BrollyLabel {
-  font-size: 12px;
+.ScoreCube {
+  aspect-ratio: 1 / 1;
+  min-height: 92px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(0, 106, 183, 0.3), rgba(18, 148, 207, 0.12));
+  border: 1px solid rgba(125, 192, 255, 0.28);
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.ScoreTitle {
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: #9ad1ff;
 }
 
-.BrollyValue {
-  font-size: 16px;
+.ScoreMain {
+  font-size: 17px;
   font-weight: 800;
   color: #ffffff;
-  white-space: nowrap;
+  line-height: 1.1;
 }
 
-.BrollyNote {
-  font-size: 12px;
+.ScoreSub {
+  font-size: 11px;
   font-weight: 500;
   color: #d6ecff;
-  text-align: right;
+  line-height: 1.15;
 }
 
 @media (max-width: 480px) {
-  .BrollyBox {
-    padding: 8px 12px;
-    gap: 8px;
+  .ScoreGrid {
+    gap: 6px;
   }
 
-  .BrollyValue {
+  .ScoreCube {
+    padding: 7px 4px;
+    border-radius: 10px;
+  }
+
+  .ScoreTitle {
+    font-size: 10px;
+  }
+
+  .ScoreMain {
     font-size: 15px;
   }
 
-  .BrollyNote {
-    font-size: 11px;
+  .ScoreSub {
+    font-size: 10px;
   }
+}
 }
   color: #b8d8f8;
 }

@@ -181,3 +181,8 @@ CORE INFORMATION
   opacity: 0.6;
   cursor: wait;
 }
+
+@media (max-width: 480px) {
+  .Name {
+    font-size: 32px;
+  }

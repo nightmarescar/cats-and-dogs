@@ -205,43 +205,52 @@ CORE INFORMATION
   }
 }
 
-.ForecastList {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
+/** forecast colours and stuff **/
+
+.ForecastSection {
+  margin-top: 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.ForecastTitle {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #e6f2ff;
 }
 
 .ForecastRow {
   flex: 0 0 auto;
-  min-width: 84px;
+  min-width: 88px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  background-color: rgba(255, 255, 255, 0.75);
-  border-radius: 5px;
-  padding: 8px 10px;
-  color: #002642;
+  gap: 5px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 10px;
+  color: #f0f7ff;
   font-size: 13px;
   font-weight: 600;
   text-align: center;
 }
 
-.ForecastDay,
-.ForecastCond,
-.ForecastRain,
-.ForecastTemps {
-  text-align: center;
-}
-
 .ForecastCond {
   font-weight: 500;
-  color: #334e68;
+  color: #b8d8f8;
 }
 
 .ForecastRain {
-  color: #006ab7;
+  color: #7cc4ff;
+  font-weight: 600;
+}
+
+.ForecastTemps {
+  color: #ffffff;
 }

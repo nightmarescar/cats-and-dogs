@@ -205,61 +205,43 @@ CORE INFORMATION
   }
 }
 
-/** seven DAY FORECAST **/
-
-.ForecastSection {
-  margin-top: 16px;
-  background-color: #7dc0ff;
-  border-radius: 5px;
-  padding: 12px 14px;
-  box-sizing: border-box;
-}
-
-.ForecastTitle {
-  margin: 0 0 10px 0;
-  font-size: 16px;
-  color: #002642;
-}
-
 .ForecastList {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
 
 .ForecastRow {
-  display: grid;
-  grid-template-columns: 1.2fr 1.2fr 0.9fr 1.2fr;
+  flex: 0 0 auto;
+  min-width: 84px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 4px;
   background-color: rgba(255, 255, 255, 0.75);
   border-radius: 5px;
   padding: 8px 10px;
   color: #002642;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  text-align: center;
 }
 
-.ForecastDay {
-  text-align: left;
+.ForecastDay,
+.ForecastCond,
+.ForecastRain,
+.ForecastTemps {
+  text-align: center;
 }
 
 .ForecastCond {
-  text-align: center;
   font-weight: 500;
   color: #334e68;
 }
 
 .ForecastRain {
-  text-align: center;
   color: #006ab7;
-}
-
-.ForecastTemps {
-  text-align: right;
-}
-
-.ForecastPlaceholder {
-  margin: 0;
-  font-size: 14px;
-  color: #002642;
 }

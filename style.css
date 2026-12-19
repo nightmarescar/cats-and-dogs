@@ -204,3 +204,62 @@ CORE INFORMATION
     max-width: calc(50% - 62px);
   }
 }
+
+/** seven DAY FORECAST **/
+
+.ForecastSection {
+  margin-top: 16px;
+  background-color: #7dc0ff;
+  border-radius: 5px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+
+.ForecastTitle {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  color: #002642;
+}
+
+.ForecastList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ForecastRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 0.9fr 1.2fr;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.75);
+  border-radius: 5px;
+  padding: 8px 10px;
+  color: #002642;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ForecastDay {
+  text-align: left;
+}
+
+.ForecastCond {
+  text-align: center;
+  font-weight: 500;
+  color: #334e68;
+}
+
+.ForecastRain {
+  text-align: center;
+  color: #006ab7;
+}
+
+.ForecastTemps {
+  text-align: right;
+}
+
+.ForecastPlaceholder {
+  margin: 0;
+  font-size: 14px;
+  color: #002642;
+}

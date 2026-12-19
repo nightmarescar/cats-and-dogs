@@ -280,15 +280,5 @@ renderLocationBar();
 updateUI({});
 const saved = getSavedCoords();
 loadWeather(saved ? saved.lat : DEFAULT_LAT, saved ? saved.lon : DEFAULT_LON);
-
-/**
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
-      console.warn("Service worker registration failed:", err);
-    });
-
-    **/
   });
 }

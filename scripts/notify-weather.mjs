@@ -4,7 +4,7 @@ if (!topic) {
 }
 
 const DEFAULT_ICON =
-  "https://raw.githubusercontent.com/YOUR-USER/YOUR-REPO/main/assets/cloud.png";
+  "https://raw.githubusercontent.com/nightmarescar/cats-and-dogs/86a1846c6798739fe90f5c63102121eac332c3eb/assets/Cloud.png";
 
 const lat = 53.5;
 const lon = -2.38;

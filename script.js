@@ -13,13 +13,23 @@ const UNIT_KEY = "catsAndDogsUseImperial";
 let currentLocationName = localStorage.getItem(LOC_NAME_KEY) || DEFAULT_NAME;
 let isLocationHidden = localStorage.getItem(HIDE_LOC_KEY) === "true";
 let useImperial = localStorage.getItem(UNIT_KEY) === "true";
+
 let latestWeather = {
   wind: 12,
   humidity: 65,
   temp: 10,
   summary: "Cloudy",
   high: 13,
-  low: 6
+  low: 6,
+  forecast: [
+    { day: "Today", condition: "Cloudy", rainChance: 20, high: 13, low: 6 },
+    { day: "Sun", condition: "Showers", rainChance: 60, high: 11, low: 5 },
+    { day: "Mon", condition: "Clear", rainChance: 10, high: 14, low: 6 },
+    { day: "Tue", condition: "Cloudy", rainChance: 25, high: 12, low: 7 },
+    { day: "Wed", condition: "Rain", rainChance: 80, high: 10, low: 6 },
+    { day: "Thu", condition: "Clear", rainChance: 5, high: 13, low: 5 },
+    { day: "Fri", condition: "Cloudy", rainChance: 15, high: 12, low: 6 }
+  ]
 };
 
 const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
@@ -39,9 +49,9 @@ function averageWithoutOutliers(nums, maxDiff = 5) {
   return Math.round(pool.reduce((a, b) => a + b, 0) / pool.length);
 }
 
-function getDailyTemp(daily, field) {
-  const values = MODELS.map((m) => daily[`${field}_${m}`]?.[0]);
-  values.push(daily[field]?.[0]);
+function getDailyArrayValue(daily, field, dayIndex = 0) {
+  const values = MODELS.map((m) => daily[`${field}_${m}`]?.[dayIndex]);
+  values.push(daily[field]?.[dayIndex]);
   return averageWithoutOutliers(values, 6);
 }
 
@@ -54,6 +64,12 @@ function getWeatherLabel(code) {
   if (code >= 80 && code <= 82) return "Showers";
   if (code >= 95) return "Stormy";
   return "Forecast";
+}
+
+function getDayLabel(dateStr, index) {
+  if (index === 0) return "Today";
+  const date = new Date(`${dateStr}T12:00:00`);
+  return date.toLocaleDateString("en-GB", { weekday: "short" });
 }
 
 function cToF(c) {
@@ -75,16 +91,27 @@ function formatWind(val) {
 }
 
 // --- UI & Location ---
-function updateUI({ wind, humidity, temp, summary, high, low }) {
-  if (
-    wind !== undefined ||
-    humidity !== undefined ||
-    temp !== undefined ||
-    summary !== undefined ||
-    high !== undefined ||
-    low !== undefined
-  ) {
-    latestWeather = { wind, humidity, temp, summary, high, low };
+function renderForecast() {
+  const container = document.getElementById("ForecastList");
+  if (!container || !Array.isArray(latestWeather?.forecast)) return;
+
+  const tempUnit = useImperial ? "°F" : "°C";
+  container.innerHTML = latestWeather.forecast
+    .map(
+      (day) => `
+      <div class="ForecastRow">
+        <span class="ForecastDay">${day.day}</span>
+        <span class="ForecastCond">${day.condition}</span>
+        <span class="ForecastRain">${day.rainChance}%</span>
+        <span class="ForecastTemps">${formatTemp(day.high)}${tempUnit} / ${formatTemp(day.low)}${tempUnit}</span>
+      </div>`
+    )
+    .join("");
+}
+
+function updateUI(newData = {}) {
+  if (Object.keys(newData).length > 0) {
+    latestWeather = { ...latestWeather, ...newData };
   }
 
   const current = latestWeather || {};
@@ -120,6 +147,8 @@ function updateUI({ wind, humidity, temp, summary, high, low }) {
   if (sumEl && current.summary) {
     sumEl.textContent = current.summary;
   }
+
+  renderForecast();
 }
 
 function renderLocationBar() {
@@ -169,7 +198,7 @@ async function loadWeather(lat, lon) {
     `https://api.open-meteo.com/v1/forecast` +
     `?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code` +
-    `&daily=temperature_2m_max,temperature_2m_min` +
+    `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
     `&models=${MODELS.join(",")}&timezone=auto`;
 
   try {
@@ -185,13 +214,27 @@ async function loadWeather(lat, lon) {
       modelTemps.some((v) => typeof v === "number") ? modelTemps : [current.temperature_2m]
     );
 
+    const days = Array.isArray(daily.time) ? daily.time.slice(0, 7) : [];
+    const forecast = days.map((dateStr, i) => {
+      const code = daily.weather_code?.[i] ?? current.weather_code;
+      const rainRaw = daily.precipitation_probability_max?.[i];
+      return {
+        day: getDayLabel(dateStr, i),
+        condition: getWeatherLabel(code),
+        rainChance: typeof rainRaw === "number" ? Math.round(rainRaw) : 0,
+        high: getDailyArrayValue(daily, "temperature_2m_max", i),
+        low: getDailyArrayValue(daily, "temperature_2m_min", i)
+      };
+    });
+
     updateUI({
       wind: current.wind_speed_10m,
       humidity: current.relative_humidity_2m,
       temp: avgTemp,
       summary: getWeatherLabel(current.weather_code),
-      high: getDailyTemp(daily, "temperature_2m_max"),
-      low: getDailyTemp(daily, "temperature_2m_min")
+      high: getDailyArrayValue(daily, "temperature_2m_max", 0),
+      low: getDailyArrayValue(daily, "temperature_2m_min", 0),
+      forecast: forecast.length ? forecast : latestWeather.forecast
     });
 
     await fetchLocationName(lat, lon);
@@ -234,6 +277,7 @@ document.querySelector(".Temperature")?.addEventListener("click", () => {
 });
 
 renderLocationBar();
+updateUI({});
 const saved = getSavedCoords();
 loadWeather(saved ? saved.lat : DEFAULT_LAT, saved ? saved.lon : DEFAULT_LON);
 

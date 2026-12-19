@@ -19,6 +19,7 @@ let latestWeather = {
   humidity: 65,
   temp: 10,
   summary: "Cloudy",
+  rainChance: 20,
   high: 13,
   low: 6,
   forecast: [
@@ -90,7 +91,88 @@ function formatWind(val) {
   return String(useImperial ? kmhToMph(val) : Math.round(val));
 }
 
+function computeRainChance(probVal, precipMm) {
+  if (typeof probVal === "number" && !Number.isNaN(probVal) && probVal > 0) {
+    return Math.round(probVal);
+  }
+  if (typeof precipMm === "number" && !Number.isNaN(precipMm) && precipMm > 0) {
+    return Math.min(95, Math.max(15, Math.round(precipMm * 15)));
+  }
+  if (typeof probVal === "number" && !Number.isNaN(probVal)) {
+    return Math.round(probVal);
+  }
+  return 0;
+}
+
+function calculateBrollyScore({ tempC, windKmh, rainChance = 0, condition = "" }) {
+  let score = 0;
+  const cond = String(condition).toLowerCase();
+  const rain = Math.max(0, Math.min(100, Number(rainChance) || 0));
+
+  // Rain & wet conditions push the score up
+  score += Math.min(75, Math.round(rain * 0.75));
+  if (cond.includes("rain") || cond.includes("shower") || cond.includes("storm")) {
+    score += 20;
+  }
+
+  // Scorching / heatwave conditions push the score up for sun shade
+  if (typeof tempC === "number" && !Number.isNaN(tempC) && tempC >= 28) {
+    score += Math.min(35, (tempC - 27) * 5);
+  }
+
+  // Semi-warm, dry weather stays low (no brolly needed)
+  if (
+    typeof tempC === "number" &&
+    !Number.isNaN(tempC) &&
+    tempC >= 15 &&
+    tempC <= 24 &&
+    rain < 25
+  ) {
+    score -= 10;
+  }
+
+  // Strong wind lowers the score (brolly struggles in heavy wind)
+  if (typeof windKmh === "number" && !Number.isNaN(windKmh) && windKmh >= 25) {
+    const windPenalty = Math.min(45, Math.round((windKmh - 20) * 1.5));
+    score -= windPenalty;
+  }
+
+  const finalScore = Math.max(0, Math.min(100, Math.round(score)));
+
+  let note = "No brolly needed";
+  if (typeof windKmh === "number" && windKmh >= 30 && rain >= 40) {
+    note = "Too windy for brolly";
+  } else if (finalScore >= 70) {
+    note = rain >= 40 ? "Grab a brolly" : "Good for sun shade";
+  } else if (finalScore >= 35) {
+    note = "Maybe bring one";
+  }
+
+  return { score: finalScore, note };
+}
+
 // --- UI & Location ---
+function renderBrollyScore(current) {
+  const valEl = document.getElementById("BrollyValue");
+  const noteEl = document.getElementById("BrollyNote");
+  if (!valEl && !noteEl) return;
+
+  const todayRain = current?.rainChance ?? current?.forecast?.[0]?.rainChance ?? 0;
+  const result = calculateBrollyScore({
+    tempC: current?.temp,
+    windKmh: current?.wind,
+    rainChance: todayRain,
+    condition: current?.summary || current?.forecast?.[0]?.condition || ""
+  });
+
+  if (valEl) {
+    valEl.textContent = `${result.score}/100`;
+  }
+  if (noteEl) {
+    noteEl.textContent = result.note;
+  }
+}
+
 function renderForecast() {
   const container = document.getElementById("ForecastList");
   if (!container || !Array.isArray(latestWeather?.forecast)) return;
@@ -148,6 +230,7 @@ function updateUI(newData = {}) {
     sumEl.textContent = current.summary;
   }
 
+  renderBrollyScore(current);
   renderForecast();
 }
 
@@ -198,7 +281,7 @@ async function loadWeather(lat, lon) {
     `https://api.open-meteo.com/v1/forecast` +
     `?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code` +
-    `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
+    `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum` +
     `&models=${MODELS.join(",")}&timezone=auto`;
 
   try {
@@ -217,11 +300,12 @@ async function loadWeather(lat, lon) {
     const days = Array.isArray(daily.time) ? daily.time.slice(0, 7) : [];
     const forecast = days.map((dateStr, i) => {
       const code = daily.weather_code?.[i] ?? current.weather_code;
-      const rainRaw = daily.precipitation_probability_max?.[i];
+      const probVal = daily.precipitation_probability_max?.[i];
+      const precipMm = daily.precipitation_sum?.[i];
       return {
         day: getDayLabel(dateStr, i),
         condition: getWeatherLabel(code),
-        rainChance: typeof rainRaw === "number" ? Math.round(rainRaw) : 0,
+        rainChance: computeRainChance(probVal, precipMm),
         high: getDailyArrayValue(daily, "temperature_2m_max", i),
         low: getDailyArrayValue(daily, "temperature_2m_min", i)
       };
@@ -232,6 +316,7 @@ async function loadWeather(lat, lon) {
       humidity: current.relative_humidity_2m,
       temp: avgTemp,
       summary: getWeatherLabel(current.weather_code),
+      rainChance: forecast[0]?.rainChance ?? 0,
       high: getDailyArrayValue(daily, "temperature_2m_max", 0),
       low: getDailyArrayValue(daily, "temperature_2m_min", 0),
       forecast: forecast.length ? forecast : latestWeather.forecast

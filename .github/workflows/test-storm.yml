@@ -1,7 +1,6 @@
 name: Test Storm Alert
 
-on:
-  workflow_dispatch:
+on: [workflow_dispatch]
 
 jobs:
   send-test:

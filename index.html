@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="NameContainer">
+    <header class="Name">Cats&amp;Dogs</header>
+    <p class="Subtitle">Weather Forecast brought to you by Open-Meteo.</p>
+
+  </div>
+  <div class="LocationBar">
+    <span id="LocationText" class="LocationText">Loading location...</span>
+
+    <button id="UpdateLocationBtn" class="IconBtn" type="button" title="Update location" aria-label="Update location">
+      <!-- Map pin symbol -->
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+    </button>
+
+    <button id="ToggleLocationBtn" class="IconBtn" type="button" title="Hide location" aria-label="Hide location">
+      <!-- Eye symbol (JS swaps this to eye-off when hidden) -->
+      <svg id="EyeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+   <div class="InformationBanner">
+    <!-- Left side (top-left & bottom-left) -->
+    <div class="BannerSide BannerL">
+      <p id="TopL-text" class="BannerText">Wind: <span id="WindVal">12</span> km/h</p>
+      <p id="BottomL-text" class="BannerText">Humidity: <span id="HumidityVal">65</span>%</p>
+    </div>
+
+    <!-- Center circle (temperature + bottom label) -->
+    <div class="Temperature">
+      <span id="TempDisplay" class="MainTemp"><span id="TempVal">10</span>°C</span>
+      <span id="circle-bottom-text" class="WeatherSumm">Cloudy</span>
+    </div>
+
+    <!-- Right side (top-right & bottom-right) -->
+    <div class="BannerSide BannerR">
+      <p id="TopR-text" class="BannerText">High: <span id="High-TempVal">13</span>°C</p>
+      <p id="BottomR-text" class="BannerText">Low: <span id="Low-TempVal">6</span>°C</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

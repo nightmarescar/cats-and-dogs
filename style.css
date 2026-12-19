@@ -226,7 +226,7 @@ CORE INFORMATION
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: stretch;
-  gap: 10px;
+  gap: 6px;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -234,20 +234,20 @@ CORE INFORMATION
 }
 
 .ForecastRow {
-  flex: 0 0 110px;
-  width: 110px;
-  max-width: 110px;
+  flex: 0 0 74px;
+  width: 74px;
+  max-width: 74px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   background-color: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
-  padding: 10px 8px;
+  padding: 8px 4px;
   color: #f0f7ff;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   text-align: center;
   box-sizing: border-box;

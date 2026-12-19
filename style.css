@@ -266,3 +266,30 @@ CORE INFORMATION
 .ForecastTemps {
   color: #ffffff;
 }
+
+/** BROLLY SCORE **/
+
+.BrollyBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f0f7ff;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.BrollyValue {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.BrollyNote {
+  font-size: 12px;
+  color: #b8d8f8;
+}

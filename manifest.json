@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Cats&Dogs Weather",
   "short_name": "Cats&Dogs",
   "start_url": "./",
@@ -8,12 +9,12 @@
   "theme_color": "#006ab7",
   "icons": [
     {
-      "src": "./assets/Cloud.png",
+      "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./assets/Cloud.png",
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

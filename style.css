@@ -103,6 +103,14 @@ CORE INFORMATION
   justify-content: center;
   align-items: center;
   gap: 4px;
+
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+
+.Temperature:active {
+  transform: translate(-50%, -50%) scale(0.96);
 }
 
 /** ========

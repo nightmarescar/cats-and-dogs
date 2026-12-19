@@ -8,14 +8,17 @@ const MODELS = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "ukmo_seamless"
 const STORAGE_KEY = "catsAndDogsCoords";
 const LOC_NAME_KEY = "catsAndDogsLocationName";
 const HIDE_LOC_KEY = "catsAndDogsHideLocation";
+const UNIT_KEY = "catsAndDogsUseImperial";
 
 let currentLocationName = localStorage.getItem(LOC_NAME_KEY) || DEFAULT_NAME;
 let isLocationHidden = localStorage.getItem(HIDE_LOC_KEY) === "true";
+let useImperial = localStorage.getItem(UNIT_KEY) === "true";
+let latestWeather = null;
 
 const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
 const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
 
-// --- Weather Helpers ---
+// --- Weather & Unit Helpers ---
 function averageWithoutOutliers(nums, maxDiff = 5) {
   const valid = nums.filter((n) => typeof n === "number" && !Number.isNaN(n));
   if (!valid.length) return null;
@@ -46,19 +49,70 @@ function getWeatherLabel(code) {
   return "Forecast";
 }
 
+function cToF(c) {
+  return Math.round((c * 9) / 5 + 32);
+}
+
+function kmhToMph(kmh) {
+  return Math.round(kmh * 0.621371);
+}
+
+function formatTemp(val) {
+  if (typeof val !== "number" || Number.isNaN(val)) return "--";
+  return String(useImperial ? cToF(val) : Math.round(val));
+}
+
+function formatWind(val) {
+  if (typeof val !== "number" || Number.isNaN(val)) return "--";
+  return String(useImperial ? kmhToMph(val) : Math.round(val));
+}
+
 // --- UI & Location ---
 function updateUI({ wind, humidity, temp, summary, high, low }) {
-  const set = (id, val) => {
-    const el = document.getElementById(id);
-    if (el && val !== null && val !== undefined) el.textContent = String(val);
-  };
+  if (
+    wind !== undefined ||
+    humidity !== undefined ||
+    temp !== undefined ||
+    summary !== undefined ||
+    high !== undefined ||
+    low !== undefined
+  ) {
+    latestWeather = { wind, humidity, temp, summary, high, low };
+  }
 
-  set("WindVal", wind !== null && wind !== undefined ? Math.round(wind) : null);
-  set("HumidityVal", humidity !== null && humidity !== undefined ? Math.round(humidity) : null);
-  set("TempVal", temp);
-  set("circle-bottom-text", summary);
-  set("High-TempVal", high !== null ? Math.round(high) : "--");
-  set("Low-TempVal", low !== null ? Math.round(low) : "--");
+  const current = latestWeather || {};
+  const tempUnit = useImperial ? "°F" : "°C";
+  const windUnit = useImperial ? "mph" : "km/h";
+
+  const tempDisplay = document.getElementById("TempDisplay");
+  if (tempDisplay) {
+    tempDisplay.innerHTML = `<span id="TempVal">${formatTemp(current.temp)}</span>${tempUnit}`;
+  }
+
+  const windLabel = document.getElementById("TopL-text");
+  if (windLabel) {
+    windLabel.innerHTML = `Wind: <span id="WindVal">${formatWind(current.wind)}</span> ${windUnit}`;
+  }
+
+  const highLabel = document.getElementById("TopR-text");
+  if (highLabel) {
+    highLabel.innerHTML = `High: <span id="High-TempVal">${formatTemp(current.high)}</span>${tempUnit}`;
+  }
+
+  const lowLabel = document.getElementById("BottomR-text");
+  if (lowLabel) {
+    lowLabel.innerHTML = `Low: <span id="Low-TempVal">${formatTemp(current.low)}</span>${tempUnit}`;
+  }
+
+  const humEl = document.getElementById("HumidityVal");
+  if (humEl && typeof current.humidity === "number" && !Number.isNaN(current.humidity)) {
+    humEl.textContent = String(Math.round(current.humidity));
+  }
+
+  const sumEl = document.getElementById("circle-bottom-text");
+  if (sumEl && current.summary) {
+    sumEl.textContent = current.summary;
+  }
 }
 
 function renderLocationBar() {
@@ -164,6 +218,12 @@ document.getElementById("ToggleLocationBtn")?.addEventListener("click", () => {
   isLocationHidden = !isLocationHidden;
   localStorage.setItem(HIDE_LOC_KEY, String(isLocationHidden));
   renderLocationBar();
+});
+
+document.querySelector(".Temperature")?.addEventListener("click", () => {
+  useImperial = !useImperial;
+  localStorage.setItem(UNIT_KEY, String(useImperial));
+  updateUI({});
 });
 
 renderLocationBar();

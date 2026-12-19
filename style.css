@@ -112,7 +112,7 @@ CORE INFORMATION
 }
 
 /** ========
-  BANNER 1 VARIABLES
+  BANNER 1
   ======== **/
 
 .BannerSide {
@@ -202,11 +202,15 @@ CORE INFORMATION
     max-width: calc(50% - 62px);
   }
 }
-
-/** forecast colours and stuff **/
+/**
+========================
+7 DAY FORECAST WOO HOO!!
+========================
+**/
 
 .ForecastSection {
   margin-top: 16px;
+  margin-bottom: 16px;
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
@@ -266,6 +270,12 @@ CORE INFORMATION
 .ForecastTemps {
   color: #ffffff;
 }
+
+/**
+========================
+BROLLY/UV/SNOW SCORES
+========================
+**/
 
 .ScoreGrid {
   display: grid;

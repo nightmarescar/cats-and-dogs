@@ -98,16 +98,53 @@ function formatWind(val) {
   return String(useImperial ? kmhToMph(val) : Math.round(val));
 }
 
-function getDailyRainChance(daily, dayIndex, code) {
-  const prob = getDailyArrayValue(daily, "precipitation_probability_max", dayIndex);
-  if (typeof prob === "number" && prob > 0) {
-    return Math.max(0, Math.min(100, Math.round(prob)));
+function getHourlyRainByDay(hourly) {
+  const byDay = {};
+  const times = Array.isArray(hourly?.time) ? hourly.time : [];
+  const probs = Array.isArray(hourly?.precipitation_probability) ? hourly.precipitation_probability : [];
+  const precips = Array.isArray(hourly?.precipitation) ? hourly.precipitation : [];
+
+  for (let idx = 0; idx < times.length; idx++) {
+    const dayKey = String(times[idx]).slice(0, 10);
+    if (!byDay[dayKey]) {
+      byDay[dayKey] = { maxProb: null, precipSum: 0 };
+    }
+
+    const p = probs[idx];
+    if (typeof p === "number" && !Number.isNaN(p)) {
+      byDay[dayKey].maxProb = byDay[dayKey].maxProb === null ? p : Math.max(byDay[dayKey].maxProb, p);
+    }
+
+    const mm = precips[idx];
+    if (typeof mm === "number" && !Number.isNaN(mm) && mm > 0) {
+      byDay[dayKey].precipSum += mm;
+    }
   }
 
-  const precip = getDailyArrayValue(daily, "precipitation_sum", dayIndex) ?? 0;
-  const rainSum = getDailyArrayValue(daily, "rain_sum", dayIndex) ?? 0;
-  const showersSum = getDailyArrayValue(daily, "showers_sum", dayIndex) ?? 0;
-  const wetMm = Math.max(precip, rainSum + showersSum);
+  return byDay;
+}
+
+function getDailyRainChance(daily, hourlyByDay, dateStr, dayIndex, code) {
+  const dailyProb = daily?.precipitation_probability_max?.[dayIndex];
+  const hourlyInfo = hourlyByDay?.[dateStr] || { maxProb: null, precipSum: 0 };
+
+  let bestProb = null;
+  if (typeof dailyProb === "number" && !Number.isNaN(dailyProb)) {
+    bestProb = dailyProb;
+  }
+  if (typeof hourlyInfo.maxProb === "number" && !Number.isNaN(hourlyInfo.maxProb)) {
+    bestProb = bestProb === null ? hourlyInfo.maxProb : Math.max(bestProb, hourlyInfo.maxProb);
+  }
+
+  if (typeof bestProb === "number" && bestProb > 0) {
+    return Math.max(0, Math.min(100, Math.round(bestProb)));
+  }
+
+  const dailyPrecip = daily?.precipitation_sum?.[dayIndex] ?? 0;
+  const wetMm = Math.max(
+    typeof dailyPrecip === "number" && !Number.isNaN(dailyPrecip) ? dailyPrecip : 0,
+    hourlyInfo.precipSum
+  );
 
   if (wetMm > 0) {
     return Math.min(100, Math.max(25, Math.round(wetMm * 22)));
@@ -116,7 +153,7 @@ function getDailyRainChance(daily, dayIndex, code) {
   if (code >= 95) return 85;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 65;
 
-  return typeof prob === "number" ? Math.max(0, Math.min(100, Math.round(prob))) : 0;
+  return typeof bestProb === "number" ? Math.max(0, Math.min(100, Math.round(bestProb))) : 0;
 }
 
 function calculateBrollyScore({ tempC, windKmh, rainChance = 0, condition = "" }) {
@@ -347,18 +384,15 @@ async function loadWeather(lat, lon) {
     "weather_code",
     "precipitation_probability_max",
     "precipitation_sum",
-    "rain_sum",
-    "showers_sum",
     "uv_index_max",
     "snowfall_sum"
   ].join(",");
 
-  // Fetch blended/default daily variables first so precipitation_probability_max isn't dropped by model lists,
-  // plus model-specific daily/current temps for outlier filtering.
   const blendedUrl =
     `https://api.open-meteo.com/v1/forecast` +
     `?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code` +
+    `&hourly=precipitation_probability,precipitation` +
     `&daily=${dailyVars}&timezone=auto`;
 
   const modelsUrl =
@@ -382,6 +416,7 @@ async function loadWeather(lat, lon) {
     const extraCurrent = extraData.current || {};
     const daily = data.daily || {};
     const mergedDaily = { ...daily, ...(extraData.daily || {}) };
+    const hourlyByDay = getHourlyRainByDay(data.hourly);
 
     const modelTemps = MODELS.map((m) => extraCurrent[`temperature_2m_${m}`]);
     if (typeof current.temperature_2m === "number") modelTemps.push(current.temperature_2m);
@@ -393,7 +428,7 @@ async function loadWeather(lat, lon) {
       return {
         day: getDayLabel(dateStr, i),
         condition: getWeatherLabel(code),
-        rainChance: getDailyRainChance(daily, i, code),
+        rainChance: getDailyRainChance(daily, hourlyByDay, dateStr, i, code),
         high: getDailyArrayValue(mergedDaily, "temperature_2m_max", i),
         low: getDailyArrayValue(mergedDaily, "temperature_2m_min", i)
       };

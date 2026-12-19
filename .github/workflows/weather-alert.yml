@@ -21,5 +21,11 @@ jobs:
       - name: Run weather script
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          RUN_MODE: ${{ github.event.schedule == '22 8 1-31 1-3,11-12 *' || github.event.schedule == '22 7 1-31 4-10 *' }} && 'morning' || 'storm' }}
-        run: node scripts/notify-weather.mjs
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENT_SCHEDULE" = "22 8 1-31 1-3,11-12 *" ] || [ "$EVENT_SCHEDULE" = "22 7 1-31 4-10 *" ]; then
+            export RUN_MODE="morning"
+          else
+            export RUN_MODE="storm"
+          fi
+          node scripts/notify-weather.mjs

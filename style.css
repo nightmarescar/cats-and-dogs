@@ -2,32 +2,30 @@
   /** ========
   TITLE VARIABLES
   ======== **/
-  
-    /** text variables **/
-     --titletext:#ffffff;
-     --titletextshadow: 2px 2px 4px #00407f;
-    /** title bg colours **/
-     --titlebannercolour: #006ab7;
-  
+
+  /** text variables **/
+  --titletext: #ffffff;
+  --titletextshadow: 2px 2px 4px #00407f;
+  /** title bg colours **/
+  --titlebannercolour: #006ab7;
 
   /** ========
   BODY VARIABLES:
   ======== **/
-  
+
   --bodytext: #1294cf;
   --bodycolour: #00314f;
 
-/** ========
+  /** ========
   DEFAULT COLOURS:
   ======== **/
---white: #ffffff;
---black: #000000;
-  
+  --white: #ffffff;
+  --black: #000000;
 }
 
-/** 
+/**
 ========================
-MAIN WEBSITE CSS 
+MAIN WEBSITE CSS
 ========================
 **/
 
@@ -36,7 +34,7 @@ body {
   font-family: sans-serif;
 }
 
-/** 
+/**
 ========================
 TITLE CSS
 ========================
@@ -65,7 +63,7 @@ TITLE CSS
   color: var(--bodytext);
 }
 
-/** 
+/**
 ========================
 CORE INFORMATION
 ========================
@@ -220,7 +218,10 @@ CORE INFORMATION
   margin: 0 0 12px 0;
   font-size: 16px;
   font-weight: 600;
-  color: #e6f2ff;.ForecastList {
+  color: #e6f2ff;
+}
+
+.ForecastList {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;

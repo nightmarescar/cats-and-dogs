@@ -3,9 +3,6 @@ if (!topic) {
   throw new Error("Missing NTFY_TOPIC");
 }
 
-const DEFAULT_ICON =
-  "https://raw.githubusercontent.com/nightmarescar/cats-and-dogs/86a1846c6798739fe90f5c63102121eac332c3eb/assets/Cloud.png";
-
 const lat = 53.5;
 const lon = -2.38;
 
@@ -49,23 +46,17 @@ function findStopTime(times, codes, isMatch) {
   return started ? "later today" : "soon";
 }
 
-async function sendAlert(title, message, priority = 3, icon = DEFAULT_ICON) {
-  const payload = {
-    topic,
-    title,
-    message,
-    priority, // 5 = Urgent, 4 = High, 3 = Default, 2 = Low
-    markdown: true,
-  };
-
-  if (icon) {
-    payload.icon = icon;
-  }
-
+async function sendAlert(title, message, priority = 3) {
   const push = await fetch("https://ntfy.sh/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      topic,
+      title,
+      message,
+      priority, // 5 = Urgent, 4 = High, 3 = Default, 2 = Low
+      markdown: true,
+    }),
   });
 
   if (!push.ok) throw new Error(`ntfy failed: ${push.status}`);

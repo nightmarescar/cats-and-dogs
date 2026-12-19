@@ -20,6 +20,8 @@ let latestWeather = {
   temp: 10,
   summary: "Cloudy",
   rainChance: 20,
+  uvMax: 0,
+  snowfallCm: 0,
   high: 13,
   low: 6,
   forecast: [
@@ -139,38 +141,94 @@ function calculateBrollyScore({ tempC, windKmh, rainChance = 0, condition = "" }
 
   const finalScore = Math.max(0, Math.min(100, Math.round(score)));
 
-  let note = "No brolly needed";
+  let note = "No brolly";
   if (typeof windKmh === "number" && windKmh >= 30 && rain >= 40) {
-    note = "Too windy for brolly";
+    note = "Too windy";
   } else if (finalScore >= 70) {
-    note = rain >= 40 ? "Grab a brolly" : "Good for sun shade";
+    note = rain >= 40 ? "Grab brolly" : "Sun shade";
   } else if (finalScore >= 35) {
-    note = "Maybe bring one";
+    note = "Maybe";
   }
 
   return { score: finalScore, note };
 }
 
-// --- UI & Location ---
-function renderBrollyScore(current) {
-  const valEl = document.getElementById("BrollyValue");
-  const noteEl = document.getElementById("BrollyNote");
-  if (!valEl && !noteEl) return;
+function calculateSunscreamScore(uvMax) {
+  if (typeof uvMax !== "number" || Number.isNaN(uvMax) || uvMax <= 0) {
+    return { score: 0, note: "UV 0 · Low" };
+  }
 
+  const score = Math.max(0, Math.min(100, Math.round((uvMax / 11) * 100)));
+  let note = `UV ${uvMax.toFixed(1)}`;
+
+  if (uvMax >= 8) note = `UV ${uvMax.toFixed(1)} · High`;
+  else if (uvMax >= 3) note = `UV ${uvMax.toFixed(1)} · SPF`;
+  else note = `UV ${uvMax.toFixed(1)} · Mild`;
+
+  return { score, note };
+}
+
+function calculateSnowChance({ tempC, condition = "", snowfallCm = 0, rainChance = 0 }) {
+  const cond = String(condition).toLowerCase();
+  const snowAmount = typeof snowfallCm === "number" && !Number.isNaN(snowfallCm) ? snowfallCm : 0;
+  const isSnowCond = cond.includes("snow");
+
+  if (snowAmount <= 0 && !isSnowCond) {
+    return { chance: 0, note: "No snow" };
+  }
+
+  let chance = 0;
+  if (snowAmount > 0) {
+    chance = Math.min(95, Math.max(25, Math.round(snowAmount * 20)));
+  }
+  if (isSnowCond) {
+    chance = Math.max(chance, Math.max(40, Math.round((Number(rainChance) || 0) * 0.85)));
+  }
+
+  if (typeof tempC === "number" && !Number.isNaN(tempC) && tempC > 4) {
+    chance = Math.round(chance * 0.35);
+  }
+
+  const finalChance = Math.max(0, Math.min(100, chance));
+  const note = finalChance >= 50 ? `${snowAmount.toFixed(1)} cm` : "Low chance";
+  return { chance: finalChance, note };
+}
+
+// --- UI & Location ---
+function renderScoreCubes(current) {
   const todayRain = current?.rainChance ?? current?.forecast?.[0]?.rainChance ?? 0;
-  const result = calculateBrollyScore({
+  const condition = current?.summary || current?.forecast?.[0]?.condition || "";
+
+  // 1. Brolly Score
+  const brollyVal = document.getElementById("BrollyValue");
+  const brollyNote = document.getElementById("BrollyNote");
+  const brolly = calculateBrollyScore({
     tempC: current?.temp,
     windKmh: current?.wind,
     rainChance: todayRain,
-    condition: current?.summary || current?.forecast?.[0]?.condition || ""
+    condition
   });
+  if (brollyVal) brollyVal.textContent = `${brolly.score}/100`;
+  if (brollyNote) brollyNote.textContent = brolly.note;
 
-  if (valEl) {
-    valEl.textContent = `${result.score}/100`;
-  }
-  if (noteEl) {
-    noteEl.textContent = result.note;
-  }
+  // 2. Sunscream Score
+  const sunVal = document.getElementById("SunscreamValue");
+  const sunNote = document.getElementById("SunscreamNote");
+  const sun = calculateSunscreamScore(current?.uvMax);
+  if (sunVal) sunVal.textContent = `${sun.score}/100`;
+  if (sunNote) sunNote.textContent = sun.note;
+
+  // 3. Snow Chance
+  const snowVal = document.getElementById("SnowValue");
+  const snowNote = document.getElementById("SnowNote");
+  const snow = calculateSnowChance({
+    tempC: current?.temp,
+    condition,
+    snowfallCm: current?.snowfallCm,
+    rainChance: todayRain
+  });
+  if (snowVal) snowVal.textContent = `${snow.chance}%`;
+  if (snowNote) snowNote.textContent = snow.note;
 }
 
 function renderForecast() {
@@ -230,7 +288,7 @@ function updateUI(newData = {}) {
     sumEl.textContent = current.summary;
   }
 
-  renderBrollyScore(current);
+  renderScoreCubes(current);
   renderForecast();
 }
 
@@ -281,7 +339,7 @@ async function loadWeather(lat, lon) {
     `https://api.open-meteo.com/v1/forecast` +
     `?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code` +
-    `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum` +
+    `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum,uv_index_max,snowfall_sum` +
     `&models=${MODELS.join(",")}&timezone=auto`;
 
   try {
@@ -317,6 +375,8 @@ async function loadWeather(lat, lon) {
       temp: avgTemp,
       summary: getWeatherLabel(current.weather_code),
       rainChance: forecast[0]?.rainChance ?? 0,
+      uvMax: getDailyArrayValue(daily, "uv_index_max", 0) ?? 0,
+      snowfallCm: getDailyArrayValue(daily, "snowfall_sum", 0) ?? 0,
       high: getDailyArrayValue(daily, "temperature_2m_max", 0),
       low: getDailyArrayValue(daily, "temperature_2m_min", 0),
       forecast: forecast.length ? forecast : latestWeather.forecast

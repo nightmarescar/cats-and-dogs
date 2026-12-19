@@ -1,1 +1,22 @@
+name: Test Storm Alert
 
+on:
+  workflow_dispatch:
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test storm alert to ntfy
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          curl -X POST "https://ntfy.sh/" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"topic\": \"$NTFY_TOPIC\",
+              \"title\": \"🚨 | It is storming in your area.\",
+              \"message\": \"⛈️🚨 C&Ds | It is thunder-storming in your area. Get to cover and refrain from going outside unless in emergencies.\n\nIt is expected to stop at **18:30**.\",
+              \"priority\": 5,
+              \"markdown\": true
+            }"
